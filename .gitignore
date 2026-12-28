@@ -28,3 +28,6 @@ Thumbs.db
 # Small synthetic dashboard assets are eligible for version control.
 !demo_data/
 !demo_data/*.json
+
+# Film work files
+film/out/

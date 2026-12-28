@@ -1,0 +1,61 @@
+WEBVTT
+
+00:00.250 --> 00:02.587
+Revenue Assurance finds billing mistakes,
+
+00:02.597 --> 00:05.118
+and fixes only the records that are wrong.
+
+00:05.238 --> 00:07.375
+Say a company charges for every search.
+
+00:07.385 --> 00:09.399
+One search, one line on the bill.
+
+00:09.599 --> 00:10.881
+But some lines go missing,
+
+00:10.891 --> 00:12.127
+some are counted twice,
+
+00:12.137 --> 00:13.711
+and some have the wrong price.
+
+00:13.811 --> 00:16.881
+Four searches, four lines. The total looks right.
+
+00:17.181 --> 00:18.425
+But one is missing,
+
+00:18.435 --> 00:20.075
+and one is there twice.
+
+00:20.425 --> 00:22.756
+So it checks every search, one by one.
+
+00:22.766 --> 00:25.531
+Is there a line? Only one? At the right price?
+
+00:25.681 --> 00:28.269
+In a test with a hundred thousand made-up requests,
+
+00:28.279 --> 00:30.970
+it caught all two hundred seventy-five mistakes.
+
+00:31.120 --> 00:32.625
+Then it repaired just those.
+
+00:32.635 --> 00:36.256
+That step was nine times faster than redoing the whole bill.
+
+00:36.266 --> 00:38.389
+And both ways gave the same answer.
+
+00:38.409 --> 00:41.395
+Every fix is written down, so anyone can check why.
+
+00:41.445 --> 00:43.258
+So customers pay the right amount,
+
+00:43.268 --> 00:45.574
+and the company gets paid for what it sold.
