@@ -1,0 +1,18 @@
+{
+  "requests": [
+    {"id": "A", "customer": "acme", "product": "search", "time": "2026-01-10T09:00:00Z"},
+    {"id": "B", "customer": "acme", "product": "search", "time": "2026-01-10T09:01:00Z"},
+    {"id": "C", "customer": "acme", "product": "search", "time": "2026-01-10T09:02:00Z"},
+    {"id": "D", "customer": "acme", "product": "search", "time": "2026-01-10T09:03:00Z"}
+  ],
+  "lines": [
+    {"id": "1", "request_id": "A", "unit_price": "0.005", "charge": "0.005"},
+    {"id": "2", "request_id": "C", "unit_price": "0.005", "charge": "0.005"},
+    {"id": "3", "request_id": "C", "unit_price": "0.005", "charge": "0.005"},
+    {"id": "4", "request_id": "D", "unit_price": "0.005", "charge": "0.005"}
+  ],
+  "prices": [
+    {"customer": "acme", "product": "search", "unit_price": "0.005",
+     "start": "2026-01-01T00:00:00Z", "end": "2026-02-01T00:00:00Z"}
+  ]
+}
