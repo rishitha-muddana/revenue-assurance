@@ -1,0 +1,42 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Rebuild all 100,000 requests and check the result again
+        run: |
+          python -m src.generate
+          python -m src.reconcile
+          python -m src.recover
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build --detach
+      - name: Open the API and the dashboard
+        run: |
+          curl --silent --show-error --fail --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+          curl --silent --show-error --fail --retry 20 --retry-delay 2 --retry-all-errors http://localhost:8501/_stcore/health
+          curl --silent --show-error --fail 'http://localhost:8000/mistakes?kind=missing&limit=1'
+      - if: failure()
+        run: docker compose logs
