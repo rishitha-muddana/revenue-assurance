@@ -6,7 +6,7 @@
 
 **Find the billing mistakes. Fix only those.**
 
-[**Live site**](https://rishitha-muddana.github.io/revenue-assurance/) · [Demo](#demo) · [Results](#results) · [Getting started](#getting-started) · [How it works](#how-it-works) · [API](#api) · [Documentation](#documentation)
+[**Live site**](https://rishitha-muddana.github.io/revenue-assurance/) · [Demo](#demo) · [Results](#results) · [Features](#features) · [Getting started](#getting-started) · [How it works](#how-it-works) · [API](#api) · [Documentation](#documentation)
 
 <a href="https://github.com/rishitha-muddana/revenue-assurance/actions/workflows/test.yml"><img alt="Test status" src="https://github.com/rishitha-muddana/revenue-assurance/actions/workflows/test.yml/badge.svg"></a>
 <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white">
@@ -27,15 +27,17 @@ In a test with 100,000 made-up requests, it found all 275 mistakes I had hidden.
 
 [![Watch the 48-second video](site/poster.jpg)](https://rishitha-muddana.github.io/revenue-assurance/#video)
 
-This 48-second video explains the whole project. It has sound. You can also [break a small bill yourself](https://rishitha-muddana.github.io/revenue-assurance/) or [click through the 275 mistakes](https://rishitha-muddana.github.io/revenue-assurance/#test).
-
-## Why
-
-Checking the total isn't enough. Say a customer makes four searches and the bill has four lines. The total is right, so it looks fine. But one search has no line and another has two.
+This 48-second video explains the whole project with one small bill, from the problem to the result. It has a voice and on-screen text. You can also [open it on its own](https://rishitha-muddana.github.io/revenue-assurance/revenue-assurance.mp4) or [try the live site](https://rishitha-muddana.github.io/revenue-assurance/).
 
 <div align="center">
-<img src="docs/images/demo.gif" width="800" alt="Clip from the video: the totals match, then one search turns out to be missing and one is there twice">
+<a href="https://rishitha-muddana.github.io/revenue-assurance/"><img src="docs/images/demo.gif" width="800" alt="Clip from the video: the totals match, then one search turns out to be missing and one is there twice"></a>
 </div>
+
+This clip shows how two mistakes can hide behind a correct total.
+
+## Why Revenue Assurance?
+
+Checking the total isn't enough. Say a customer makes four searches and the bill has four lines. The total is right, so it looks fine. But one search has no line and another has two.
 
 Those two mistakes cancel each other out, so nobody notices. This project catches them because it checks each request, not the sum.
 
@@ -97,7 +99,16 @@ The repair is much faster, but finding the mistakes takes most of the time. To m
 
 ## Getting started
 
-### With Docker
+### Requirements
+
+- [Docker](https://www.docker.com/products/docker-desktop/), or
+- [Python 3.12](https://www.python.org/downloads/)
+
+You don't need an account, an API key or a database. The test data is included.
+
+### Installation
+
+**With Docker**
 
 ```sh
 git clone https://github.com/rishitha-muddana/revenue-assurance.git
@@ -107,11 +118,7 @@ docker compose up
 
 Open the dashboard at http://localhost:8501 and the API at http://localhost:8000/docs.
 
-### With Python
-
-You need [Python 3.12](https://www.python.org/downloads/). You don't need an account or a key, and the test data is included.
-
-**Mac and Linux**
+**With Python, on Mac and Linux**
 
 ```sh
 git clone https://github.com/rishitha-muddana/revenue-assurance.git
@@ -122,7 +129,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-**Windows (PowerShell)**
+**With Python, on Windows (PowerShell)**
 
 ```powershell
 git clone https://github.com/rishitha-muddana/revenue-assurance.git
@@ -132,12 +139,16 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Then try this:
+Then open http://localhost:8501 and try this:
 
 1. Choose **Start guided walkthrough**. It explains the project in five short steps.
 2. Choose **Explore the data and technical evidence**, then open **Discrepancy Explorer**.
 3. Type `994` under **Find a request**. That request was counted twice. You can see both lines, the right price and the fix.
 4. Open **Recovery & Audit** to compare both repairs.
+
+### Hosted copy
+
+The [live site](https://rishitha-muddana.github.io/revenue-assurance/) is a page on GitHub Pages, [published on every change](.github/workflows/site.yml). It uses the real results of the test. The dashboard and the API need Python, so they run on your computer.
 
 ### Run the full test again
 
@@ -214,14 +225,6 @@ The real answer has a few more fields, including the reason for each mistake.
 | `GET /mistakes` | The 275 mistakes. Filter with `kind` and `customer` |
 | `GET /requests/{id}` | One request with its price, its lines and its fix |
 
-## Testing
-
-```sh
-python -m pytest
-```
-
-133 tests cover the billing rules, the repair, the dashboard, the API and the page. They include mistakes on the edge of a price change, lines that arrive at the exact moment of the check, running the same repair twice, and a repair that fails halfway. GitHub Actions runs them on every push, rebuilds all 100,000 requests, and starts the Docker version.
-
 ## Built with
 
 - **Data and rules:** Python, DuckDB, SQL, NumPy and pandas
@@ -247,7 +250,15 @@ docs/         How it works, and how the video is made
 
 Start with [`src/sql/exceptions.sql`](src/sql/exceptions.sql) for the rules and [`src/recovery.py`](src/recovery.py) for the repair.
 
-## Limits
+## Testing
+
+```sh
+python -m pytest
+```
+
+133 tests cover the billing rules, the repair, the dashboard, the API and the page. They include mistakes on the edge of a price change, lines that arrive at the exact moment of the check, running the same repair twice, and a repair that fails halfway. GitHub Actions runs them on every push, rebuilds all 100,000 requests, and starts the Docker version.
+
+## Data and limits
 
 - **The data is made up.** I hid the mistakes myself, so finding all of them shows that the rules work. It doesn't show how often real bills go wrong.
 - **The amounts are small.** The prices are invented, and the repair moved $3.15 in total. The point is the method, not the money.

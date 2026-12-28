@@ -9,3 +9,5 @@ It's 48 seconds long and made for someone who has never heard of the project. It
 - **Picture.** `film/film.py` draws each scene from the narration's times. The counts, times and totals come from `demo_data`, and it stops if they no longer match what the narrator says. The field of dots is the real test: one dot for each of the 100,000 requests, with the mistakes where they really were.
 - **Slow motion.** The race between the two repairs plays about ten times slower than it was, at the measured speeds.
 - **Sound.** `film/score.py` makes the music and effects. Nothing is sampled or licensed.
+
+`docs/film.mp4` is a 720p copy. GitHub only plays videos that are attached through its editor, so the README embeds an upload of that file. The site uses the full version.
