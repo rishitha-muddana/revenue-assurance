@@ -25,7 +25,7 @@ In a test with 100,000 made-up requests, it found all 275 mistakes I had hidden.
 
 ## Demo
 
-[![Watch the 48-second video](site/poster.jpg)](https://rishitha-muddana.github.io/revenue-assurance/#video)
+https://github.com/user-attachments/assets/7c55daf7-9d66-41cb-80bc-169ee75dc83f
 
 This 48-second video explains the whole project with one small bill, from the problem to the result. It has a voice and on-screen text. You can also [open it on its own](https://rishitha-muddana.github.io/revenue-assurance/revenue-assurance.mp4) or [try the live site](https://rishitha-muddana.github.io/revenue-assurance/).
 
