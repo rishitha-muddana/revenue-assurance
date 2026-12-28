@@ -2,7 +2,7 @@
 
 import streamlit as st
 
-from src.demo import benchmark_comparisons, format_money
+from src.demo import benchmark_comparisons, format_money, money_text
 from src.presentation import customer_label, request_label
 
 WELCOME_SUBTITLE = "Finding billing mistakes and testing smarter ways to fix them"
@@ -152,7 +152,7 @@ def render_walkthrough(data):
         with st.container(border=True):
             st.markdown("**Example: a missing billing record**")
             st.write(f"{request_label(example['event_id'])} from {customer_label(example['customer_id'])} should have one metering record. The later snapshot has none.")
-            st.write(f"Expected illustrative charge: {format_money(example['expected_charge_usd'])}. Recorded charge: {format_money(example['observed_charge_usd'])}. Billing difference: {format_money(example['estimated_charge_difference_usd'], signed=True)}.")
+            st.write(f"Expected illustrative charge: {money_text(example['expected_charge_usd'])}. Recorded charge: {money_text(example['observed_charge_usd'])}. Billing difference: {money_text(example['estimated_charge_difference_usd'], signed=True)}.")
         with st.expander("Inspect this example's evidence"):
             st.caption("The explorer opens this request at the later snapshot. Original identifiers are available in technical details and the CSV.")
             st.button("Inspect this request", key="inspect_example", on_click=navigate,
@@ -169,7 +169,7 @@ def render_walkthrough(data):
         st.info("If the same correction runs more than once, the system recognizes it and prevents duplicate adjustments.")
         with st.expander("What repeat-safe (idempotent) corrections mean"):
             st.write("Idempotent means applying the same correction again does not create an additional correction. Stable action references record which corrections have already been applied, so repeated runs skip them.")
-        st.write(f"Targeted recovery and a full rebuild agree exactly: {totals['corrected_billable_events']:,} records, {totals['corrected_billable_units']:,} units, and {format_money(totals['corrected_charge_usd'])} in illustrative usage charges.")
+        st.write(f"Targeted recovery and a full rebuild agree exactly: {totals['corrected_billable_events']:,} records, {totals['corrected_billable_units']:,} units, and {money_text(totals['corrected_charge_usd'])} in illustrative usage charges.")
         st.caption("These amounts are synthetic usage charges and simulated adjustments, not actual invoices or recognized revenue. No billing system is changed by this app.")
     elif step == 3:
         comparisons = benchmark_comparisons(data["benchmarks"]["summary"])
@@ -196,7 +196,7 @@ def render_walkthrough(data):
         action = data["actions"][0]
         with st.container(border=True):
             st.markdown("**Example: tracing one saved correction**")
-            st.write(f"For {request_label(action['event_id'])} from {customer_label(action['customer_id'])}, the recorded charge was {format_money(action['observed_charge_usd'])}. The corrected charge is {format_money(action['corrected_charge_usd'])}, with a signed adjustment of {format_money(action['recovery_adjustment_usd'], signed=True)}. The audit trail connects these values to the original request and its pricing agreement.")
+            st.write(f"For {request_label(action['event_id'])} from {customer_label(action['customer_id'])}, the recorded charge was {money_text(action['observed_charge_usd'])}. The corrected charge is {money_text(action['corrected_charge_usd'])}, with a signed adjustment of {money_text(action['recovery_adjustment_usd'], signed=True)}. The audit trail connects these values to the original request and its pricing agreement.")
             with st.expander("Original references for this correction"):
                 st.write("Original request ID")
                 st.code(action["event_id"], language="text")

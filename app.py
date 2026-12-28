@@ -10,7 +10,7 @@ import streamlit as st
 
 from src.demo import (
     DEMO_DIR, DemoDataError, PRODUCT_LABELS, benchmark_comparisons,
-    filter_rows, format_money, load_demo, money, snapshot_fingerprint, visible_metering,
+    filter_rows, format_money, load_demo, money, money_text, snapshot_fingerprint, visible_metering,
 )
 
 from src.guided import (
@@ -26,7 +26,7 @@ TYPE_LABELS = ISSUE_LABELS
 st.session_state.setdefault("screen", "welcome")
 st.session_state.setdefault("walkthrough_step", 0)
 
-st.set_page_config(page_title="From API Call to Dollar", page_icon="🔎", layout="wide")
+st.set_page_config(page_title="Revenue Assurance", page_icon="site/icon.svg", layout="wide")
 st.markdown("""<style>
  [data-testid="stMainBlockContainer"] {max-width:1280px;padding-top:2rem;padding-bottom:3rem;}
  h1 {letter-spacing:-.025em;font-weight:700;font-size:clamp(1.8rem,3vw,2.5rem);}
@@ -36,8 +36,8 @@ st.markdown("""<style>
  [data-testid="stMetricLabel"] p {white-space:normal;overflow:visible;text-overflow:clip;}
  [data-testid="stButton"] button {min-height:2.6rem;}
  [data-testid="stButton"] button p {white-space:normal;}
- .demo-badge {font-size:.8rem;letter-spacing:.025em;padding:.6rem .8rem;border-left:4px solid #d99c3a;
- background:rgba(217,156,58,.09);border-radius:4px;margin-bottom:1rem;}
+ .demo-badge {font-size:.8rem;letter-spacing:.025em;padding:.6rem .8rem;border-left:4px solid #0f7f5f;
+ background:rgba(15,127,95,.08);border-radius:4px;margin-bottom:1rem;}
  .flow {display:flex;align-items:center;flex-wrap:wrap;gap:.45rem;margin:.8rem 0 1.4rem;}
  .flow span {border:1px solid rgba(128,128,128,.25);padding:.55rem .7rem;border-radius:7px;font-size:.86rem;}
  .flow b {font-weight:400;opacity:.5;}
@@ -46,7 +46,7 @@ st.markdown("""<style>
   [data-testid="stColumn"] {min-width:100%;flex:1 1 100%;}
  }
 </style>""", unsafe_allow_html=True)
-st.title("From API Call to Dollar")
+st.title("Revenue Assurance")
 
 
 @st.cache_data(show_spinner=False)
@@ -89,7 +89,7 @@ def count_chart(rows):
     if not chart_rows:
         st.info("No exception rows in this selection.")
         return
-    bars = alt.Chart(pd.DataFrame(chart_rows)).mark_bar(cornerRadiusEnd=5, color="#d99c3a").encode(
+    bars = alt.Chart(pd.DataFrame(chart_rows)).mark_bar(cornerRadiusEnd=5, color="#0f7f5f").encode(
         x=alt.X("Count:Q", title="Confirmed exception rows", axis=alt.Axis(format="d"),
                 scale=alt.Scale(domain=[0, max(row["Count"] for row in chart_rows) * 1.18])),
         y=alt.Y("Billing issue:N", sort=None, title=None), tooltip=["Billing issue", "Count"])
@@ -178,7 +178,7 @@ if detail_view == "Overview":
         follow_pending = {row["event_id"] for row in scoped_exceptions if row["snapshot_name"] == "followup" and row["snapshot_status"] == "pending"}
         st.write(f"**{len(initial_pending - follow_pending):,} delayed events resolved by follow-up.** They are not persistent errors and receive no recovery adjustment.")
         if pending:
-            st.warning(f"{len(pending):,} events are pending at this observation; {format_money(sum_money(pending, 'pending_charge_usd'))} is deferred, not classified as a permanent loss.")
+            st.warning(f"{len(pending):,} events are pending at this observation; {money_text(sum_money(pending, 'pending_charge_usd'))} is deferred, not classified as a permanent loss.")
     financial = [money(row["estimated_charge_difference_usd"]) for row in confirmed]
     metric_grid([
         ("Gross undercharge", format_money(sum((-amount for amount in financial if amount < 0), Decimal(0))), "Magnitude of negative observed-minus-expected differences."),
@@ -267,7 +267,7 @@ if detail_view == "Discrepancy Explorer":
                     st.write(f"{customer_label(source['customer_id'])} · {PRODUCT_LABELS.get(source['api_product'], source['api_product'])}")
                     st.write(f"{source['usage_units']} usage units · {source['request_status']} / {source.get('request_kind', 'Not available')}")
                     st.caption(f"Event time: {timestamp_label(source['event_timestamp'])}")
-                    st.write(f"Contract **{contract.get('contract_version', 'Not available')}** · {format_money(contract.get('unit_price_usd'))} per unit")
+                    st.write(f"Contract **{contract.get('contract_version', 'Not available')}** · {money_text(contract.get('unit_price_usd'))} per unit")
                     if contract.get("effective_start") and contract.get("effective_end"):
                         st.caption(f"Valid from {timestamp_label(contract['effective_start'])} to {timestamp_label(contract['effective_end'])}, exclusive end.")
                 else:
@@ -288,7 +288,7 @@ if detail_view == "Discrepancy Explorer":
                     st.caption(f"Declared delivery deadline: {timestamp_label(evidence['expected_by'])}")
                 action = next((row for row in data["actions"] if row["event_id"] == event_id), None)
                 if action:
-                    st.write(f"Follow-up proposed correction: **{format_money(action['corrected_charge_usd'])}**; adjustment **{format_money(action['recovery_adjustment_usd'], signed=True)}**.")
+                    st.write(f"Follow-up proposed correction: **{money_text(action['corrected_charge_usd'])}**; adjustment **{money_text(action['recovery_adjustment_usd'], signed=True)}**.")
                 elif any(row["snapshot_status"] == "pending" for row in event_rows):
                     st.write("Pending records receive no proposed adjustment. Recovery waits for the follow-up observation.")
 
@@ -367,7 +367,7 @@ if detail_view == "Performance & Tradeoffs":
             chart_rows = [{"Strategy": "Full rebuild" if row["approach"] == "full" else "Targeted recovery", "Seconds": row["median_seconds"]} for row in measurements]
             chart = alt.Chart(pd.DataFrame(chart_rows)).mark_bar(cornerRadiusEnd=5).encode(
                 x=alt.X("Seconds:Q", title="Median elapsed seconds"), y=alt.Y("Strategy:N", title=None, sort=None),
-                color=alt.Color("Strategy:N", scale=alt.Scale(domain=["Full rebuild", "Targeted recovery"], range=["#587aa4", "#d99c3a"]), legend=None),
+                color=alt.Color("Strategy:N", scale=alt.Scale(domain=["Full rebuild", "Targeted recovery"], range=["#9db8b0", "#0f7f5f"]), legend=None),
                 tooltip=["Strategy", alt.Tooltip("Seconds:Q", format=".6f")]).properties(height=150)
             st.altair_chart(chart, width="stretch")
             st.table([{"Strategy": row["Strategy"], "Median seconds": f"{row['Seconds']:.6f}"} for row in chart_rows])

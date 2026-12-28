@@ -26,13 +26,18 @@ def metrics(ui):
 
 
 def text(ui):
-    return "\n".join(item.value for group in (ui.markdown, ui.caption, ui.info, ui.header, ui.subheader) for item in group)
+    return written(ui).replace("\\$", "$")
+
+
+def written(ui):
+    """The text as it is sent to the page, before Streamlit formats it."""
+    return "\n".join(item.value for group in (ui.markdown, ui.caption, ui.info, ui.warning, ui.header, ui.subheader) for item in group)
 
 
 def test_welcome_exact_copy_and_no_advanced_content(monkeypatch, demo_snapshot_dir):
     ui = app(monkeypatch, demo_snapshot_dir)
     assert not ui.exception
-    assert ui.title[0].value == "From API Call to Dollar"
+    assert ui.title[0].value == "Revenue Assurance"
     assert ui.subheader[0].value == WELCOME_SUBTITLE
     paragraphs = [item.value for item in ui.markdown]
     for paragraph in WELCOME_PARAGRAPHS:
@@ -296,7 +301,7 @@ def test_primary_metadata_and_examples_use_only_synthetic_identifiers(monkeypatc
     data = load_demo(demo_snapshot_dir)
     assert all(re.fullmatch(r"synthetic_customer_(?:0[1-9]|10)", row["customer_id"]) for row in data["groups"])
     ui = app(monkeypatch, demo_snapshot_dir)
-    assert ui.title[0].value == "From API Call to Dollar"
+    assert ui.title[0].value == "Revenue Assurance"
     ui.button(key="start_walkthrough").click().run()
     for step in range(5):
         assert not re.search(r"https?://|www\.", text(ui))
@@ -304,3 +309,19 @@ def test_primary_metadata_and_examples_use_only_synthetic_identifiers(monkeypatc
             ui.button(key="next_step").click().run()
     assert "An audit trail is the recorded history of a correction" in text(ui)
     assert data["actions"][0]["action_key"] in [item.value for item in ui.code]
+
+
+def test_no_sentence_turns_money_into_a_math_formula(monkeypatch, demo_snapshot_dir):
+    def plain_dollars(ui):
+        return [line for line in written(ui).splitlines() if "<" not in line and len(re.findall(r"(?<!\\)\$", line)) > 1]
+
+    ui = app(monkeypatch, demo_snapshot_dir)
+    ui.button(key="start_walkthrough").click().run()
+    for step in range(5):
+        assert plain_dollars(ui) == []
+        if step < 4:
+            ui.button(key="next_step").click().run()
+    ui.button(key="step_details").click().run()
+    for view in DETAIL_VIEWS:
+        ui.selectbox(key="detail_view").select(view).run()
+        assert plain_dollars(ui) == []

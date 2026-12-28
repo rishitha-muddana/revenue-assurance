@@ -1,1 +1,1 @@
-"""Phase 1 synthetic API revenue data foundation."""
+"""Makes the test data, finds the billing mistakes and repairs them."""

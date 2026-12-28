@@ -48,6 +48,11 @@ def format_money(value, signed=False) -> str:
     return f"{sign}${abs(amount):,.6f}"
 
 
+def money_text(value, signed=False) -> str:
+    """Money inside a sentence. Streamlit reads text between two plain dollar signs as math."""
+    return format_money(value, signed).replace("$", "\\$")
+
+
 def filter_rows(rows, customers=(), products=()):
     return [row for row in rows if (not customers or row.get("customer_id") in customers)
             and (not products or row.get("api_product") in products)]
