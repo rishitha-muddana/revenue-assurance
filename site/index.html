@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revenue Assurance</title>
+<meta name="description" content="Finds billing mistakes by checking every request against its line on the bill, then fixes only the lines that are wrong.">
+<meta property="og:title" content="Revenue Assurance">
+<meta property="og:description" content="It checked 100,000 requests, found all 275 billing mistakes and fixed only those.">
+<meta property="og:image" content="https://rishitha-muddana.github.io/revenue-assurance/poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c6eadd">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="gabarito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header class="in">
+  <a href="#top"><img src="icon.svg" alt="" width="40" height="40">Revenue Assurance</a>
+  <nav><a href="#video">Video</a> <a href="https://github.com/rishitha-muddana/revenue-assurance">GitHub</a></nav>
+</header>
+
+<main id="top">
+<section class="hero in">
+  <h1>Find the billing mistakes. <br>Fix only those.</h1>
+  <p class="lead">Some companies charge for every search, message or API call. That makes millions of tiny charges, and some of them go wrong. This project checks every request against the bill and repairs only the lines that need it.</p>
+
+  <div class="desk" id="desk">
+    <svg id="wires" aria-hidden="true"></svg>
+    <div class="side"><h2>Searches</h2><ul id="searches"></ul><p class="sum"><span>Should be</span><b id="should"></b></p></div>
+    <div class="side bill"><h2>The bill</h2><ul id="lines"></ul><p class="sum"><span>Total</span><b id="billed"></b></p></div>
+  </div>
+  <div class="controls">
+    <p id="says" aria-live="polite"></p>
+    <button class="big" id="go" type="button">Check the bill</button>
+    <div class="break"><span>Break it yourself:</span>
+      <button type="button" data-break="lose">Lose a line</button>
+      <button type="button" data-break="double">Count one twice</button>
+      <button type="button" data-break="price">Change a price</button>
+    </div>
+  </div>
+</section>
+
+<section class="paper" id="video">
+  <div class="in">
+    <h2>The whole project in 48 seconds</h2>
+    <video controls preload="none" playsinline poster="poster.jpg" width="1920" height="1080">
+      <source src="revenue-assurance.mp4" type="video/mp4">
+      <track kind="captions" src="revenue-assurance.vtt" srclang="en" label="English">
+    </video>
+    <p class="small">It has sound and captions.</p>
+  </div>
+</section>
+
+<section class="night" id="test">
+  <div class="in">
+    <h2>100,000 requests, 275 mistakes</h2>
+    <p class="lead">I made up a month of requests and hid 275 mistakes in the bill. Every dot below is one request. Bright dots cost money and dim dots are free. The big ones are the mistakes it found, and it found all of them.</p>
+    <div class="kinds" id="kinds" role="group" aria-label="Which mistakes to show"></div>
+    <div class="found">
+      <div class="field"><canvas id="field" role="img" aria-label="A field of 100,000 dots with 275 mistakes marked"></canvas></div>
+      <div class="slip" id="slip" aria-live="polite"></div>
+    </div>
+    <div class="after">
+      <button class="big" id="repair" type="button">Repair all 275</button>
+      <p><span>On the bill</span><b id="money"></b></p>
+      <p><span>Should be</span><b id="target"></b></p>
+    </div>
+  </div>
+</section>
+
+<section class="in results" id="results">
+  <h2>Was fixing only the mistakes worth it?</h2>
+  <p class="lead">I timed it against redoing the whole bill, five times each. The answer is yes and no.</p>
+  <div class="two">
+    <article>
+      <h3>The repair was 9.6 times faster</h3>
+      <div class="bars">
+        <p><span>Only the mistakes, 275 records</span><i style="--w:10.47%"></i><b>0.021 seconds</b></p>
+        <p class="grey"><span>The whole bill, 82,767 records</span><i style="--w:100%"></i><b>0.204 seconds</b></p>
+      </div>
+    </article>
+    <article>
+      <h3>The full run took about the same time</h3>
+      <div class="bars">
+        <p><span>Find the mistakes, then fix only those</span><i style="--w:100%"></i><b>2.51 seconds</b></p>
+        <p class="grey"><span>Find the mistakes, then redo the bill</span><i style="--w:97.2%"></i><b>2.44 seconds</b></p>
+      </div>
+    </article>
+  </div>
+  <p class="learned">Finding the mistakes takes most of the time. If I wanted this to run faster, I'd speed up the search, not the repair. Both ways end with the same 82,767 records and the same total, down to a millionth of a dollar.</p>
+</section>
+
+<section class="paper" id="how">
+  <div class="in">
+    <h2>How it decides</h2>
+    <dl class="rules">
+      <div><dt>It checks requests, not totals</dt><dd>One missing line and one double line can cancel out. The total looks right and two customers still have a wrong bill.</dd></div>
+      <div><dt>A late line gets time to arrive</dt><dd>In the test, 75 lines came in late. It waited for them and called none of them a mistake.</dd></div>
+      <div><dt>It uses the price on that day</dt><dd>Prices changed on January 16. A request from January 15 is still charged at the old price.</dd></div>
+      <div><dt>Running it twice is safe</dt><dd>Every fix has its own ID, so the same fix never happens two times.</dd></div>
+      <div><dt>Nothing gets erased</dt><dd>The original records stay as they were. Each fix says what was wrong, what changed and why.</dd></div>
+      <div><dt>A second method checks the answer</dt><dd>It also builds the whole bill from zero, a different way, and compares every line.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="in run" id="run">
+  <h2>Run it yourself</h2>
+  <div class="two">
+    <div>
+      <p>You need Python 3.12. You don't need an account or a key, and the data is included.</p>
+      <div class="copy"><pre><code>git clone https://github.com/rishitha-muddana/revenue-assurance
+cd revenue-assurance
+pip install -r requirements.txt
+streamlit run app.py</code></pre><button type="button">Copy</button></div>
+      <p>Or use Docker. It starts the dashboard on port 8501 and the API on port 8000.</p>
+      <div class="copy"><pre><code>docker compose up</code></pre><button type="button">Copy</button></div>
+      <p><a href="https://github.com/rishitha-muddana/revenue-assurance#getting-started">All the steps are in the README</a></p>
+    </div>
+    <img src="dashboard.png" width="1200" height="800" loading="lazy" alt="The dashboard, showing the billing mistakes it found with filters for customer and product">
+  </div>
+</section>
+</main>
+
+<footer class="in">
+  <p>All customers, requests and prices are made up. Made by <a href="https://rishitha-muddana.github.io/">Rishitha Muddana</a>. The code is on <a href="https://github.com/rishitha-muddana/revenue-assurance">GitHub</a>.</p>
+</footer>
+<script src="page.js" type="module"></script>
+</body>
+</html>
