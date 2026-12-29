@@ -191,15 +191,17 @@ function money() {
   $('money').textContent = usd.format(now / 1e6);
   $('money').className = now === micro(data.right) ? 'right' : '';
 }
+let frame;
 function repair() {
+  cancelAnimationFrame(frame); // stops a repair that is still running, so "Undo" really undoes it
   const back = repaired > 0, end = data.mistakes.length, start = performance.now();
   $('repair').textContent = back ? 'Repair all 275' : 'Undo the repair';
   if (back || calm.matches) { repaired = back ? 0 : end; money(); paintField(); return; }
   const step = (t) => {
     repaired = Math.max(1, Math.min(end, Math.round((t - start) / 1400 * end))); money(); paintField();
-    if (repaired < end) requestAnimationFrame(step);
+    if (repaired < end) frame = requestAnimationFrame(step);
   };
-  repaired = 1; requestAnimationFrame(step);
+  repaired = 1; frame = requestAnimationFrame(step);
 }
 async function start() {
   data = await (await fetch('requests.json')).json();
