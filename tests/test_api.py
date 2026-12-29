@@ -126,3 +126,13 @@ def test_one_request_with_its_repair():
     assert len(detail["metering"]) == 2
     assert detail["repair"]["corrected_charge_usd"] == row["expected_charge_usd"]
     assert client.get("/requests/evt_none").status_code == 404
+
+
+@pytest.mark.parametrize("change", [
+    {"checked_at": "9999-12-31T23:59:59.999999Z"},
+    {"requests": [{**request("A"), "time": "0001-01-01T00:00:00+14:00"}]},
+    {"lines": [line("one", "A", charge="999999999999"), line("two", "B", charge="999999999999")]},
+])
+def test_impossible_dates_and_amounts_get_a_clear_answer(bill, change):
+    response = TestClient(app, raise_server_exceptions=False).post("/check", json={**bill, **change})
+    assert response.status_code == 422

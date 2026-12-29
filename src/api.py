@@ -19,6 +19,8 @@ from src.reconciliation import Snapshot, reconcile_connection
 
 def _utc(value: datetime) -> datetime:
     """The database keeps UTC without a zone, so turn every time into that."""
+    if not 1970 <= value.year <= 2200:
+        raise ValueError("Use a year from 1970 to 2200")
     return value.astimezone(timezone.utc).replace(tzinfo=None) if value.tzinfo else value
 
 
@@ -167,6 +169,8 @@ def check(data: CheckInput) -> CheckResult:
             result = reconcile_connection(conn, Snapshot("check", moment, moment))
         except duckdb.ConstraintException:
             raise HTTPException(422, "Every request and line needs its own id, and a price must start before it ends.")
+        except (duckdb.ConversionException, duckdb.OutOfRangeException):
+            raise HTTPException(422, "The amounts are too large to add up.")
         except ValueError as error:
             raise HTTPException(422, f"{error}. Give each customer and product one price at a time.")
     totals = result.totals
